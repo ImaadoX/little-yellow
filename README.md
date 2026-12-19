@@ -1,16 +1,13 @@
-# React + Vite
+# Little Yellow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+repo gotov
 
-Currently, two official plugins are available:
+napravljen skeleton za sada sve se moze raditi na svojim features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+localStorage napravio za kao database za sad dok se ne dogovorimo kako sta.
 
-## React Compiler
+Svaki report: `id, type, neighborhood, description, status, confirmations, reporterId, createdAt, history`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Types, naselja i statusi su u `src/data/seed.js`.
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- Imaad: repo setup, project skeleton
