@@ -10,4 +10,5 @@ Svaki report: `id, type, neighborhood, description, status, confirmations, repor
 
 Types, naselja i statusi su u `src/data/seed.js`.
 
-- Imaad: repo setup, project skeleton
+repo setup, project skeleton 
+_____________________________
