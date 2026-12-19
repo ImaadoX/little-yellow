@@ -1,4 +1,4 @@
-export const TYPES = ["Power outage", "Water outage", "Low water pressure", "Infrastructure"];
+export const TYPES = ["Water outage", "Water quality", "Low water pressure", "Infrastructure"];
 
 export const NEIGHBORHOODS = ["Ilidža", "Stup", "Hrasnica", "Butmir", "Vogošća","Novo Sarajevo","Stari Grad",];
 
@@ -7,9 +7,9 @@ export const STATUSES = ["open", "confirmed", "in progress", "resolved"];
 export const seedReports = [
   {
     id: 1,
-    type: "Power Outage",
+    type: "Water outage",
     neighborhood: "Ilidža",
-    description: "No electricity since the morning on the main street.",
+    description: "No water since the morning on the main street.",
     status: "open",
     confirmations: [],
     reporterId: 1,
@@ -18,9 +18,9 @@ export const seedReports = [
   },
   {
     id: 2,
-    type: "Water Outage",
+    type: "Water quality",
     neighborhood: "Stup",
-    description: "No water in the whole block since last night.",
+    description: "Tap water is brown and smells strange since this morning.",
     status: "confirmed",
     confirmations: [2, 3, 4],
     reporterId: 2,
@@ -32,7 +32,7 @@ export const seedReports = [
   },
   {
     id: 3,
-    type: "Low Water Pressure",
+    type: "Low water pressure",
     neighborhood: "Hrasnica",
     description: "Water barely comes out of the taps on upper floors.",
     status: "in progress",
@@ -48,7 +48,7 @@ export const seedReports = [
     id: 4,
     type: "Infrastructure",
     neighborhood: "Stari Grad",
-    description: "Big hole in the road next to the bus stop.",
+    description: "Pipe burst in the middle of the street next to the bus stop.",
     status: "resolved",
     confirmations: [1, 2, 4],
     reporterId: 4,
