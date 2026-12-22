@@ -1,12 +1,45 @@
+import { useState } from "react";
+import { TYPES, NEIGHBORHOODS } from "../data/seed";
 import ReportCard from "../components/ReportCard";
+import FilterSelect from "../components/Mainfilters";
 
-export default function ReportsPage({ reports, currentUser, onNew, onDelete, onSave }) {
+export default function ReportsListPage({ reports, currentUser, onNew, onDelete, onSave }) {
+  const [typeFilter, setTypeFilter] = useState("");
+  const [neighborhoodFilter, setNeighborhoodFilter] = useState("");
+
+  const visibleReports = reports.filter(
+    (r) =>
+      (typeFilter === "" || r.type === typeFilter) &&
+      (neighborhoodFilter === "" || r.neighborhood === neighborhoodFilter)
+  );
+
   return (
     <div className="p-6 pb-24">
       <h1 className="text-3xl font-bold text-yellow-500 mb-4">Little Yellow</h1>
-      {reports.map((r) => (
+
+      <div className="flex flex-wrap gap-3 mb-4">
+        <FilterSelect
+          options={TYPES}
+          value={typeFilter}
+          onChange={setTypeFilter}
+          placeholder="Filter by problem"
+        />
+        <FilterSelect
+          options={NEIGHBORHOODS}
+          value={neighborhoodFilter}
+          onChange={setNeighborhoodFilter}
+          placeholder="Filter by neighborhood"
+        />
+      </div>
+
+      {visibleReports.length === 0 && (
+        <p className="text-gray-500">No reports match these filters.</p>
+      )}
+
+      {visibleReports.map((r) => (
         <ReportCard key={r.id} report={r} currentUser={currentUser} onDelete={onDelete} onSave={onSave} />
       ))}
+
       <button
         onClick={onNew}
         className="fixed bottom-6 right-6 bg-yellow-400 hover:bg-yellow-500 font-bold px-5 py-3 rounded-full shadow-lg"
