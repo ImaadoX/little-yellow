@@ -1,5 +1,5 @@
-import { useState } from "react";
 import useLocalStorage from "./hooks/useLocalStorage";
+import usePageNavigation from "./hooks/usePageNavigation";
 import { seedReports, seedUsers } from "./data/seed";
 import { hashOf } from "./utils/hash";
 import ReportsListPage from "./pages/ReportsListPage";
@@ -10,24 +10,21 @@ function App() {
   const [reports, setReports] = useLocalStorage("reports-" + hashOf(seedReports), seedReports);
   const [users, setUsers] = useLocalStorage("users-" + hashOf(seedUsers), seedUsers);
   const [currentUserId, setCurrentUserId] = useLocalStorage("current-user", null);
-  const [page, setPage] = useState("list");
+  const { page, goTo, goBack } = usePageNavigation("list");
 
   const currentUser = users.find((u) => u.id === currentUserId) || null;
 
   function handleRegistered(user) {
     setUsers([...users, user]);
     setCurrentUserId(user.id);
-    setPage("list");
   }
 
   function handleLoggedIn(user) {
     setCurrentUserId(user.id);
-    setPage("list");
   }
 
   function handleLogout() {
     setCurrentUserId(null);
-    setPage("list");
   }
 
   function addReport(data) {
@@ -44,7 +41,7 @@ function App() {
       history: [{ status: "open", at: now }]
     };
     setReports([newReport, ...reports]);
-    setPage("list");
+    goBack();
   }
 
   function deleteReport(id) {
@@ -60,14 +57,14 @@ function App() {
   }
 
   if (page === "form") {
-    return <NewReportPage onAdd={addReport} onBack={() => setPage("list")} />;
+    return <NewReportPage onAdd={addReport} onBack={goBack} />;
   }
 
   return (
     <ReportsListPage
       reports={reports}
       currentUser={currentUser}
-      onNew={() => setPage("form")}
+      onNew={() => goTo("form")}
       onDelete={deleteReport}
       onSave={saveReport}
       onLogout={handleLogout}
