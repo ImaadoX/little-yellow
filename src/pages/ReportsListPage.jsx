@@ -17,7 +17,7 @@ export default function ReportsListPage({ reports, currentUser, onNew, onDelete,
     <div className="p-6 pb-24">
       <h1 className="text-3xl font-bold text-yellow-500 mb-4">Little Yellow</h1>
 
-      <div className="flex flex-wrap gap-3 mb-4">
+      <div className="flex flex-wrap justify-end gap-3 mb-4">
         <FilterSelect
           options={TYPES}
           value={typeFilter}

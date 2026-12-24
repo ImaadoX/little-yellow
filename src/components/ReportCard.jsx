@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { TYPES } from "../data/seed";
 import StatusBadge from "./StatusBadge";
-import NeighborhoodSelect from "./NeighborhoodSearchSelect";
+import NeighborhoodSearchSelect from "./NeighborhoodSearchSelect";
+import useAutoRefreshTime from "../hooks/useAutoRefreshTime";
+import { formatPostDay, formatPostClock, timeSincePosted } from "../utils/postDate";
 
 export default function ReportCard({ report, currentUser, onDelete, onSave }) {
   const canEdit = currentUser.role === "admin" || report.reporterId === currentUser.id;
@@ -10,6 +12,7 @@ export default function ReportCard({ report, currentUser, onDelete, onSave }) {
   const [neighborhood, setNeighborhood] = useState(report.neighborhood);
   const [description, setDescription] = useState(report.description);
   const [errors, setErrors] = useState({});
+  const now = useAutoRefreshTime();
 
   function handleSave() {
     const newErrors = {};
@@ -46,7 +49,7 @@ export default function ReportCard({ report, currentUser, onDelete, onSave }) {
           ))}
         </select>
 
-        <NeighborhoodSelect value={neighborhood} onChange={setNeighborhood} />
+        <NeighborhoodSearchSelect value={neighborhood} onChange={setNeighborhood} />
         {errors.neighborhood && <p className="text-red-600 text-sm mt-1">{errors.neighborhood}</p>}
 
         <textarea
@@ -68,20 +71,28 @@ export default function ReportCard({ report, currentUser, onDelete, onSave }) {
   }
 
     return (
-    <div className="border rounded p-3 mb-2">
-      <p className="font-bold">{report.type} - {report.neighborhood}</p>
-      <p>{report.description}</p>
-      <StatusBadge status={report.status} />
-      {canEdit && (
-        <div className="mt-2">
-          <button onClick={() => setEditing(true)} className="border px-3 py-1 rounded mr-2">
-            Edit
-          </button>
-          <button onClick={handleDelete} className="border border-red-500 text-red-600 px-3 py-1 rounded">
-            Delete
-          </button>
-        </div>
-      )}
+    <div className="border rounded p-3 mb-2 flex justify-between gap-4">
+      <div>
+        <p className="font-bold">{report.type} - {report.neighborhood}</p>
+        <p>{report.description}</p>
+        <StatusBadge status={report.status} />
+        {canEdit && (
+          <div className="mt-2">
+            <button onClick={() => setEditing(true)} className="border px-3 py-1 rounded mr-2">
+              Edit
+            </button>
+            <button onClick={handleDelete} className="border border-red-500 text-red-600 px-3 py-1 rounded">
+              Delete
+            </button>
+          </div>
+        )}
+      </div>
+
+      <div className="text-right text-sm text-gray-500 shrink-0">
+        <p>{formatPostDay(report.createdAt)}</p>
+        <p>{formatPostClock(report.createdAt)}</p>
+        <p className="mt-1">{timeSincePosted(report.createdAt, now)}</p>
+      </div>
     </div>
   );
 }
