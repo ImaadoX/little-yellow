@@ -3,7 +3,7 @@ import { TYPES, NEIGHBORHOODS } from "../data/seed";
 import ReportCard from "../components/ReportCard";
 import FilterSelect from "../components/Mainfilters";
 
-export default function ReportsListPage({ reports, currentUser, onNew, onDelete, onSave }) {
+export default function ReportsListPage({ reports, currentUser, onNew, onDelete, onSave, onLogout }) {
   const [typeFilter, setTypeFilter] = useState("");
   const [neighborhoodFilter, setNeighborhoodFilter] = useState("");
 
@@ -15,7 +15,13 @@ export default function ReportsListPage({ reports, currentUser, onNew, onDelete,
 
   return (
     <div className="p-6 pb-24">
-      <h1 className="text-3xl font-bold text-yellow-500 mb-4">Little Yellow</h1>
+      <div className="flex justify-between items-center mb-4">
+  <h1 className="text-3xl font-bold text-yellow-500">Little Yellow</h1>
+  <div className="text-sm text-right">
+    <p>{currentUser.name} ({currentUser.role})</p>
+    <button onClick={onLogout} className="underline">Log out</button>
+  </div>
+</div>
 
       <div className="flex flex-wrap justify-end gap-3 mb-4">
         <FilterSelect
