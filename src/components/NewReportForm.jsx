@@ -2,12 +2,11 @@ import { useState } from "react";
 import { TYPES } from "../data/seed";
 import NeighborhoodSelect from "./NeighborhoodSearchSelect";
 
-export default function ReportForm({ onAdd }) {
-  const [type, setType] = useState("");
-  const [neighborhood, setNeighborhood] = useState("");
+export default function ReportForm({ onAdd, defaultNeighborhood = "" }) {
+    const [neighborhood, setNeighborhood] = useState(defaultNeighborhood);
   const [description, setDescription] = useState("");
   const [errors, setErrors] = useState({});
-
+const [type, setType] = useState("");
   function handleSubmit(e) {
     e.preventDefault();
     const newErrors = {};

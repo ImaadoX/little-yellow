@@ -2,8 +2,10 @@ import { useState } from "react";
 import { TYPES, NEIGHBORHOODS } from "../data/seed";
 import ReportCard from "../components/ReportCard";
 import FilterSelect from "../components/Mainfilters";
+import LocationStatus from "../components/LocationStatus";
 
-export default function ReportsListPage({ reports, currentUser, onNew, onDelete, onSave, onLogout }) {
+
+export default function ReportsListPage({ reports, currentUser, onNew, onMap, location, affectedAreas, onDelete, onSave, onLogout }) {
   const [typeFilter, setTypeFilter] = useState("");
   const [neighborhoodFilter, setNeighborhoodFilter] = useState("");
 
@@ -22,9 +24,13 @@ export default function ReportsListPage({ reports, currentUser, onNew, onDelete,
     <button onClick={onLogout} className="underline">Log out</button>
   </div>
 </div>
-
-      <div className="flex flex-wrap justify-end gap-3 mb-4">
+<div>
+            <LocationStatus location={location} affectedAreas={affectedAreas} />
+                    <button onClick={onMap} className="border border-yellow-500 font-bold rounded px-4 py-2 mr-auto hover:bg-yellow-100">
+          Map of affected areas
+        </button>
         <FilterSelect
+        
           options={TYPES}
           value={typeFilter}
           onChange={setTypeFilter}
