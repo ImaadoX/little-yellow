@@ -13,6 +13,7 @@ import { AREA_LEVELS } from "./data/neighborhoodCoords";
 import { getAreas, waterOnly, timeLabel } from "./utils/areaStatus";
 import { nearestNeighborhood } from "./utils/geo";
 import { api } from "./api";
+import Notifications from "./components/Notifications";
 
 function App() {
   const [session, setSession] = useLocalStorage("session", null);
@@ -29,7 +30,7 @@ function App() {
   async function load() {
     try {
       const fresh = await api("/data");
-      setData({ ...fresh, reports: fresh.reports.map((r) => ({ ...r, history: [] })) });
+            setData(fresh);
       setOffline("");
     } catch (error) {
       setOffline(error.message);
@@ -61,6 +62,7 @@ function App() {
   }
 
   function saveReport(id, changes) {
+        if (changes.confirm) return send(`/reports/${id}/confirm`, "POST");
     if (changes.removeAttachment) return send(`/reports/${id}/attachment`, "DELETE");
     if (changes.votes) return send(`/reports/${id}/vote`, "PUT", { value: changes.votes[user.id] || 0 });
     const report = data.reports.find((r) => r.id === id);
@@ -139,6 +141,7 @@ function App() {
               <p>{a.body}</p>
             </div>
           ))}
+                    <Notifications token={session.token} />
         </div>
         <ReportsListPage
           reports={ranked}
