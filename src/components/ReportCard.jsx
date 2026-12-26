@@ -76,6 +76,12 @@ export default function ReportCard({ report, currentUser, onDelete, onSave }) {
         <p className="font-bold">{report.type} - {report.neighborhood}</p>
         <p>{report.description}</p>
         <StatusBadge status={report.status} />
+                <details className="text-sm my-1">
+          <summary className="cursor-pointer">Status history</summary>
+          {report.history.map((h, i) => (
+            <p key={i}>{h.status}: {new Date(h.at).toLocaleString("en-GB")}</p>
+          ))}
+        </details>
         {report.attachment && (
           <p className="my-1">
             <a href={`/api/reports/${report.id}/attachment`} target="_blank" rel="noreferrer" className="underline break-all">{report.attachment}</a>
@@ -104,6 +110,12 @@ export default function ReportCard({ report, currentUser, onDelete, onSave }) {
               {icon} {Object.values(votes).filter((v) => v === value).length}
             </button>
           ))}
+                    {report.reporterId !== currentUser.id && report.status !== "resolved" && (
+            <button onClick={() => onSave(report.id, { confirm: true })} aria-pressed={report.confirmations.includes(currentUser.id)} className={"btn px-3 py-1" + (report.confirmations.includes(currentUser.id) ? " btn-primary" : "")}>
+              I have this too
+            </button>
+          )}
+          <span className="self-center text-sm">Confirmed by {report.confirmations.length}</span>
           {canEdit && (
             <>
               <button onClick={startEditing} className="btn px-3 py-1">Edit</button>

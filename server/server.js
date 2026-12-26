@@ -82,7 +82,46 @@ app.post("/api/logout", loggedIn, (req, res) => {
   sessions.delete(req.token);
   res.json({ ok: true });
 });
+const addHistory = (id, status) => db.execute("INSERT INTO status_history (report_id, status) VALUES (?, ?)", [id, status]);
+// Sends a message to everyone following the neighborhood, except the person who caused it.
+const notify = (neighborhood, message, except) =>
+  db.execute("INSERT INTO notifications (user_id, message) SELECT user_id, ? FROM follows WHERE neighborhood = ? AND user_id <> ?", [message, neighborhood, except]);
 
+app.get("/api/me", loggedIn, async (req, res) => {
+  const [follows] = await db.execute("SELECT neighborhood FROM follows WHERE user_id = ?", [req.user.id]);
+  const [notifications] = await db.execute("SELECT id, message, is_read AS isRead, created_at AS createdAt FROM notifications WHERE user_id = ? ORDER BY id DESC LIMIT 20", [req.user.id]);
+  res.json({ follows: follows.map((f) => f.neighborhood), notifications });
+});
+
+app.put("/api/me/read", loggedIn, async (req, res) => {
+  await db.execute("UPDATE notifications SET is_read = TRUE WHERE user_id = ?", [req.user.id]);
+  res.json({ ok: true });
+});
+
+
+app.put("/api/follows/:name", loggedIn, async (req, res) => {
+  if (!NEIGHBORHOODS.includes(req.params.name)) return fail(res, 400, "Unknown neighborhood");
+  const sql = req.body.follow ? "INSERT IGNORE INTO follows (user_id, neighborhood) VALUES (?, ?)" : "DELETE FROM follows WHERE user_id = ? AND neighborhood = ?";
+  await db.execute(sql, [req.user.id, req.params.name]);
+  res.json({ ok: true });
+});
+
+// "I have this problem too". Three neighbors confirm an open report.
+app.post("/api/reports/:id/confirm", loggedIn, async (req, res) => {
+  const [[report]] = await db.execute("SELECT * FROM reports WHERE id = ?", [req.params.id]);
+  if (!report) return fail(res, 404, "Report not found");
+  if (report.reporter_id === req.user.id || report.status === "resolved") return fail(res, 400, "You cannot confirm this report");
+  const [removed] = await db.execute("DELETE FROM confirmations WHERE report_id = ? AND user_id = ?", [report.id, req.user.id]);
+  if (!removed.affectedRows) await db.execute("INSERT INTO confirmations VALUES (?, ?)", [report.id, req.user.id]);
+  const [[{ total }]] = await db.execute("SELECT COUNT(*) AS total FROM confirmations WHERE report_id = ?", [report.id]);
+  if (total >= 3 && report.status === "open") {
+
+    await db.execute("UPDATE reports SET status = 'confirmed' WHERE id = ?", [report.id]);
+    await addHistory(report.id, "confirmed");
+    await notify(report.neighborhood, `${report.type} in ${report.neighborhood} was confirmed by residents`, req.user.id);
+  }
+  res.json({ ok: true });
+});
 // Everything both modes display, so the frontend can refresh with one request.
 app.get("/api/data", async (req, res) => {
   const [reports] = await db.query("SELECT id, type, neighborhood, description, status, reporter_id AS reporterId, created_at AS createdAt FROM reports ORDER BY created_at DESC, id DESC");
@@ -90,7 +129,11 @@ app.get("/api/data", async (req, res) => {
   const [areaRows] = await db.query("SELECT neighborhood, level, note, starts_at AS startsAt, ends_at AS endsAt, updated_at AS updatedAt FROM areas");
   const [announcements] = await db.query("SELECT id, title, body, created_at AS createdAt FROM announcements ORDER BY created_at DESC");
   const [files] = await db.query("SELECT report_id, name FROM attachments");
+    const [history] = await db.query("SELECT report_id, status, changed_at AS at FROM status_history ORDER BY id");
+  const [confirmed] = await db.query("SELECT * FROM confirmations");
   for (const r of reports) {
+    r.history = history.filter((h) => h.report_id === r.id);
+    r.confirmations = confirmed.filter((c) => c.report_id === r.id).map((c) => c.user_id);
     r.attachment = files.find((f) => f.report_id === r.id)?.name;
     r.votes = Object.fromEntries(votes.filter((v) => v.report_id === r.id).map((v) => [v.user_id, v.value]));
   }
@@ -133,6 +176,8 @@ app.post("/api/reports", loggedIn, async (req, res) => {
   if (req.body.file && !file) return fail(res, 400, "Attach a JPG, PNG or PDF up to 2 MB");
   const [result] = await db.execute("INSERT INTO reports (type, neighborhood, description, reporter_id) VALUES (?, ?, ?, ?)", [...fields, req.user.id]);
   if (file) await db.execute("INSERT INTO attachments VALUES (?, ?, ?, ?)", [result.insertId, ...file]);
+    await addHistory(result.insertId, "open");
+  await notify(req.body.neighborhood, `New report in ${req.body.neighborhood}: ${req.body.type}`, req.user.id);
   res.status(201).json({ ok: true });
 });
 
@@ -151,6 +196,10 @@ app.put("/api/reports/:id", loggedIn, ownReport, async (req, res) => {
   if (!fields || !STATUSES.includes(status)) return fail(res, 400, "Invalid report");
   if (status !== req.report.status && req.user.role !== "admin") return fail(res, 403, "Only admins change status");
   await db.execute("UPDATE reports SET type = ?, neighborhood = ?, description = ?, status = ? WHERE id = ?", [...fields, status, req.report.id]);
+    if (status !== req.report.status) {
+    await addHistory(req.report.id, status);
+    await notify(req.body.neighborhood, `${req.body.type} in ${req.body.neighborhood} is now ${status}`, req.user.id);
+  }
   res.json({ ok: true });
 });
 
@@ -171,6 +220,7 @@ app.put("/api/areas/:name", admin, async (req, res) => {
   const { level } = req.body;
   if (!NEIGHBORHOODS.includes(req.params.name) || !["stoppage", "reduced"].includes(level)) return fail(res, 400, "Invalid area");
   await db.execute("INSERT INTO areas (neighborhood, level, note, starts_at, ends_at) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE level = VALUES(level), note = VALUES(note), starts_at = VALUES(starts_at), ends_at = VALUES(ends_at)", [req.params.name, level, text(req.body.note, 500), text(req.body.startsAt, 30) || null, text(req.body.endsAt, 30) || null]);
+    await notify(req.params.name, `${level === "stoppage" ? "Water outage" : "Reduced water"} marked for ${req.params.name}. Open the app for times.`, req.user.id);
   res.json({ ok: true });
 });
 

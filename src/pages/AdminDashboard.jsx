@@ -45,7 +45,7 @@ export default function AdminDashboard({ data, user, send, onSave, onDelete, onS
           </button>
         ))}
       </nav>
-
+    
       {tab === "Reports" && (
         <>
           <ReportForm key={formKey} onAdd={addReport} />

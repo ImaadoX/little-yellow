@@ -14,7 +14,13 @@ export default function ReportsListPage({ reports, currentUser, onNew, onMap, lo
       (typeFilter === "" || r.type === typeFilter) &&
       (neighborhoodFilter === "" || r.neighborhood === neighborhoodFilter)
   );
-
+  // Unresolved reports of the same type in the same neighborhood are grouped.
+  const groups = {};
+  for (const r of visibleReports) {
+    const key = r.status === "resolved" ? "report " + r.id : r.type + " " + r.neighborhood;
+    (groups[key] ||= []).push(r);
+  }
+  const card = (r) => <ReportCard key={r.id} report={r} currentUser={currentUser} onDelete={onDelete} onSave={onSave} />;
   return (
    <div className="p-4 sm:p-6 pb-24 max-w-3xl mx-auto">
   <div className="flex justify-between items-center mb-4">
@@ -37,8 +43,18 @@ export default function ReportsListPage({ reports, currentUser, onNew, onMap, lo
         <p className="text-gray-500">No reports match these filters.</p>
       )}
 
-      {visibleReports.map((r) => (
-        <ReportCard key={r.id} report={r} currentUser={currentUser} onDelete={onDelete} onSave={onSave} />
+            {Object.entries(groups).map(([key, [first, ...similar]]) => (
+        <div key={key}>
+          {card(first)}
+          {similar.length > 0 && (
+            <details className="ml-4 mb-3">
+              <summary className="cursor-pointer text-cyan-300 mb-2">
+                {similar.length} similar report(s): {first.type} in {first.neighborhood}
+              </summary>
+              {similar.map(card)}
+            </details>
+          )}
+        </div>
       ))}
 
       <button
