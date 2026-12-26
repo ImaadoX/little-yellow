@@ -30,8 +30,7 @@ export default function LocationStatus({ location, affectedAreas }) {
       : Math.round(position.accuracy) + " m";
 
   return (
-    <div className={"text-sm rounded p-2 mb-3 " + (area ? "bg-red-100 text-red-800" : "bg-blue-50 text-blue-900")}>
-
+   <div className={"notice text-sm p-3 mb-3 " + (area ? "notice-bad" : "")}>
       <p>
         {name ? "You are closest to " + name + "." : "You are outside the neighborhoods this app covers."}{" "}
         <span className="text-gray-600">(accurate to about {accuracy})</span>

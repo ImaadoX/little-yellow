@@ -1,49 +1,77 @@
 import { useState } from "react";
+import Dropdown from "./Dropdown";
+import ConfirmDialog from "./ConfirmDialog";
 import { AREA_LEVELS } from "../data/neighborhoodCoords";
+
+const clock = (iso) => (iso ? new Date(iso).toTimeString().slice(0, 5) : "");
 
 export default function AffectedAreaForm({ name, area, onSave, onRemove }) {
   const [level, setLevel] = useState(area?.level || "stoppage");
   const [note, setNote] = useState(area?.note || "");
+  const day = (iso) => new Date(iso || Date.now()).toLocaleDateString("en-CA");
+  const [date, setDate] = useState(day(area?.startsAt));
+  const [endDate, setEndDate] = useState(day(area?.endsAt));
+  const [from, setFrom] = useState(clock(area?.startsAt));
+  const [to, setTo] = useState(clock(area?.endsAt));
+  const [error, setError] = useState("");
+  const [asking, setAsking] = useState(false);
 
   function handleSubmit(e) {
     e.preventDefault();
-    onSave(name, { level, note: note.trim() });
-  }
+    if (!from !== !to || (from && (!date || !endDate))) return setError("Choose the date, start and end, or leave both times empty");
 
-  function handleRemove() {
-    onRemove(name);
-    setNote("");
+    let startsAt = null;
+    let endsAt = null;
+    if (from) {
+      const start = new Date(`${date}T${from}`);
+      const end = new Date(`${endDate}T${to}`);
+      if (end <= start) return setError("The end must be after the start");
+      if (end <= new Date()) return setError("That time has already passed");
+      startsAt = start.toISOString();
+      endsAt = end.toISOString();
+    }
+    setError("");
+    onSave(name, { level, note: note.trim(), startsAt, endsAt });
   }
-
 
   return (
-    <form onSubmit={handleSubmit} className="border rounded p-4 mt-3">
+    <form onSubmit={handleSubmit} className="card p-4 mt-3">
       <h2 className="font-bold mb-2">Admin: {name}</h2>
-
-      <label htmlFor="area-level" className="block mb-1">Water supply</label>
-      <select id="area-level" value={level} onChange={(e) => setLevel(e.target.value)} className="border rounded p-2 w-full mb-2">
-        {Object.entries(AREA_LEVELS).map(([value, label]) => (
-          <option key={value} value={value}>{label}</option>
-        ))}
-      </select>
-
-      <label htmlFor="area-note" className="block mb-1">Note (optional)</label>
-      <input
-        id="area-note"
-        value={note}
-
-        onChange={(e) => setNote(e.target.value)}
-        placeholder="e.g. Repairs until 18:00"
-        className="border rounded p-2 w-full"
+      <p className="mb-1">Water supply</p>
+      <Dropdown
+        options={Object.values(AREA_LEVELS)}
+        value={AREA_LEVELS[level]}
+        onChange={(label) => setLevel(Object.keys(AREA_LEVELS).find((k) => AREA_LEVELS[k] === label))}
+        placeholder="Water supply"
+        className="mb-2"
       />
 
-      <button type="submit" className="bg-yellow-400 hover:bg-yellow-500 font-bold px-4 py-2 rounded mt-3 mr-2">
-        {area ? "Update area" : "Mark area"}
-      </button>
+      <div className="flex flex-wrap gap-3 mb-2">
+        <label>Start date<input type="date" value={date} onChange={(e) => setDate(e.target.value)} className="block p-2" /></label>
+        <label>Start time<input type="time" value={from} onChange={(e) => setFrom(e.target.value)} className="block p-2" /></label>
+        <label>End date<input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="block p-2" /></label>
+        <label>End time<input type="time" value={to} onChange={(e) => setTo(e.target.value)} className="block p-2" /></label>
+      </div>
+
+      <label className="block">
+        Note (optional)
+        <input value={note} onChange={(e) => setNote(e.target.value)} className="block p-2 w-full" />
+      </label>
+      {error && <p className="text-red-600 text-sm mt-2">{error}</p>}
+
+      <button type="submit" className="btn btn-primary px-4 py-2 mt-3 mr-2">{area ? "Update area" : "Mark area"}</button>
       {area && (
-        <button type="button" onClick={handleRemove} className="border border-red-500 text-red-600 px-4 py-2 rounded mt-3">
-          Remove mark
-        </button>
+        <button type="button" onClick={() => setAsking(true)} className="btn btn-danger px-4 py-2 mt-3">Remove mark</button>
+      )}
+      {asking && (
+        <ConfirmDialog
+          message={`Remove the mark for ${name}?`}
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false);
+            onRemove(name);
+          }}
+        />
       )}
     </form>
   );

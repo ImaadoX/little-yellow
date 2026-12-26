@@ -1,0 +1,42 @@
+CREATE DATABASE IF NOT EXISTS aquaalert CHARACTER SET utf8mb4;
+CREATE USER IF NOT EXISTS 'aqua'@'localhost' IDENTIFIED BY 'aquapass';
+GRANT ALL ON aquaalert.* TO 'aqua'@'localhost';
+USE aquaalert;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(80) NOT NULL,
+  email VARCHAR(120) NOT NULL UNIQUE,
+  password_hash VARCHAR(200) NOT NULL,
+  role ENUM('resident','admin') NOT NULL DEFAULT 'resident'
+);
+CREATE TABLE IF NOT EXISTS reports (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  type VARCHAR(40) NOT NULL,
+  neighborhood VARCHAR(60) NOT NULL,
+  description TEXT NOT NULL,
+  status VARCHAR(20) NOT NULL DEFAULT 'open',
+  reporter_id INT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (reporter_id) REFERENCES users(id)
+);
+CREATE TABLE IF NOT EXISTS votes (
+  report_id INT NOT NULL,
+  user_id INT NOT NULL,
+  value TINYINT NOT NULL,
+  PRIMARY KEY (report_id, user_id),
+  FOREIGN KEY (report_id) REFERENCES reports(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+CREATE TABLE IF NOT EXISTS areas (
+  neighborhood VARCHAR(60) PRIMARY KEY,
+  level ENUM('stoppage','reduced') NOT NULL,
+  note VARCHAR(500) NOT NULL DEFAULT '',
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS announcements (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  title VARCHAR(120) NOT NULL,
+  body TEXT NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
