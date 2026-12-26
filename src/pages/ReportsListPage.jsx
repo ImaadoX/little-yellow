@@ -16,33 +16,22 @@ export default function ReportsListPage({ reports, currentUser, onNew, onMap, lo
   );
 
   return (
-    <div className="p-6 pb-24">
-      <div className="flex justify-between items-center mb-4">
-  <h1 className="text-3xl font-bold text-yellow-500">Little Yellow</h1>
-  <div className="text-sm text-right">
-    <p>{currentUser.name} ({currentUser.role})</p>
-    <button onClick={onLogout} className="underline">Log out</button>
+   <div className="p-4 sm:p-6 pb-24 max-w-3xl mx-auto">
+  <div className="flex justify-between items-center mb-4">
+    <h1 className="title">AquaAlert</h1>
+    <div className="text-sm text-right">
+      <p>{currentUser.name} ({currentUser.role})</p>
+      <button onClick={onLogout} className="underline">Log out</button>
+    </div>
   </div>
-</div>
-<div>
-            <LocationStatus location={location} affectedAreas={affectedAreas} />
-                    <button onClick={onMap} className="border border-yellow-500 font-bold rounded px-4 py-2 mr-auto hover:bg-yellow-100">
-          Map of affected areas
-        </button>
-        <FilterSelect
-        
-          options={TYPES}
-          value={typeFilter}
-          onChange={setTypeFilter}
-          placeholder="Filter by problem"
-        />
-        <FilterSelect
-          options={NEIGHBORHOODS}
-          value={neighborhoodFilter}
-          onChange={setNeighborhoodFilter}
-          placeholder="Filter by neighborhood"
-        />
-      </div>
+
+  <LocationStatus location={location} affectedAreas={affectedAreas} />
+
+  <div className="flex flex-col sm:flex-row flex-wrap gap-3 mb-4">
+    <button onClick={onMap} className="btn px-4 py-2 sm:mr-auto">Map of affected areas</button>
+    <FilterSelect options={TYPES} value={typeFilter} onChange={setTypeFilter} placeholder="Filter by problem" />
+    <FilterSelect options={NEIGHBORHOODS} value={neighborhoodFilter} onChange={setNeighborhoodFilter} placeholder="Filter by neighborhood" />
+  </div>
 
       {visibleReports.length === 0 && (
         <p className="text-gray-500">No reports match these filters.</p>
@@ -54,7 +43,7 @@ export default function ReportsListPage({ reports, currentUser, onNew, onMap, lo
 
       <button
         onClick={onNew}
-        className="fixed bottom-6 right-6 bg-yellow-400 hover:bg-yellow-500 font-bold px-5 py-3 rounded-full shadow-lg"
+        className="btn btn-primary fixed bottom-6 right-6 px-5 py-3 rounded-full shadow-lg"
       >
         + Report
       </button>

@@ -1,8 +1,8 @@
 const colors = {
-  open: "bg-yellow-200 text-yellow-800",
-  confirmed: "bg-orange-200 text-orange-800",
-  "in progress": "bg-blue-200 text-blue-800",
-  resolved: "bg-green-200 text-green-800"
+  open: "bg-red-500/20 text-red-300",
+  confirmed: "bg-orange-500/20 text-orange-300",
+  "in progress": "bg-yellow-500/20 text-yellow-300",
+  resolved: "bg-green-500/20 text-green-300"
 };
 
 export default function StatusBadge({ status }) {

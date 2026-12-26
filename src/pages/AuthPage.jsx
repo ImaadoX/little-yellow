@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { loginUser, registerUser } from "../utils/auth";
+import { api } from "../api";
 
-export default function AuthPage({ users, onRegistered, onLoggedIn }) {
+export default function AuthPage({ onLoggedIn }) {
   const [mode, setMode] = useState("login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -16,41 +16,32 @@ export default function AuthPage({ users, onRegistered, onLoggedIn }) {
     setConfirm("");
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault();
     const newErrors = {};
 
     if (mode === "register" && name.trim().length < 2) newErrors.name = "Name must be at least 2 characters";
     if (!email.includes("@")) newErrors.email = "Enter a valid email";
-    if (password.length < 6) newErrors.password = "Password must be at least 6 characters";
+    if (password.length < 8) newErrors.password = "Password must be at least 8 characters";
     if (mode === "register" && confirm !== password) newErrors.confirm = "Passwords do not match";
 
     setErrors(newErrors);
     if (Object.keys(newErrors).length > 0) return;
 
-    if (mode === "login") {
-      const result = loginUser(users, email, password);
-      if (result.error) {
-        setErrors({ form: result.error });
-        return;
-      }
-      onLoggedIn(result.user);
-    } else {
-      const result = registerUser(users, { name, email, password });
-      if (result.error) {
-        setErrors({ form: result.error });
-        return;
-      }
-      onRegistered(result.user);
+    try {
+      // The server answers with { token, user }.
+      onLoggedIn(await api("/" + mode, "", "POST", { name, email, password }));
+    } catch (error) {
+      setErrors({ form: error.message });
     }
   }
 
   return (
     <div className="p-6 max-w-md mx-auto">
-      <h1 className="text-3xl font-bold text-yellow-500 mb-2">Little Yellow</h1>
+      <h1 className="title mb-2">AquaAlert</h1>
       <p className="mb-4 text-gray-600">Report and follow water and infrastructure problems in your area.</p>
 
-      <form onSubmit={handleSubmit} className="border rounded p-4">
+      <form onSubmit={handleSubmit} className="card p-4">
         <h2 className="text-xl font-bold mb-3">{mode === "login" ? "Log in" : "Create account"}</h2>
 
         {mode === "register" && (
@@ -79,7 +70,7 @@ export default function AuthPage({ users, onRegistered, onLoggedIn }) {
 
         {errors.form && <p className="text-red-600 text-sm mt-2">{errors.form}</p>}
 
-        <button type="submit" className="bg-yellow-400 hover:bg-yellow-500 font-bold px-4 py-2 rounded mt-3">
+        <button type="submit" className="btn btn-primary px-4 py-2 mt-3">
           {mode === "login" ? "Log in" : "Register"}
         </button>
 
