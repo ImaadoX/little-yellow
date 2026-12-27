@@ -43,9 +43,6 @@ const ZONES = centers.map((c, i) => {
 // Corners as [latitude, longitude], in order around the edge.
 const BOUNDARIES = {
   ...officialBoundaries,
-  "Stup": [[43.8400, 18.3150], [43.8405, 18.3330], [43.8320, 18.3345], [43.8300, 18.3170]],
-  "Butmir": [[43.8260, 18.3180], [43.8250, 18.3420], [43.8080, 18.3410], [43.8070, 18.3170]],
-  "Hrasnica": [[43.8065, 18.2980], [43.8065, 18.3300], [43.7900, 18.3320], [43.7880, 18.3000]]
 };
 const SHAPES = names.map((name, i) =>
   BOUNDARIES[name] ? BOUNDARIES[name].map(([lat, lng]) => project({ lat, lng })) : ZONES[i]
@@ -141,7 +138,7 @@ export default function AreaMap({ areas, onSelect, position }) {
         })}
 
         {names.map((name, i) => (
-          <text key={name} {...screen(centers[i])} textAnchor="middle" fontSize="16" fontWeight="bold" fill="white" stroke="#06142b" strokeWidth="4" paintOrder="stroke" pointerEvents="none">
+          <text key={name} {...screen(centers[i])} dx={name === "Stari Grad" ? 35 : 0} textAnchor="middle" fontSize="16" fontWeight="bold" fill="white" stroke="#06142b" strokeWidth="4" paintOrder="stroke" pointerEvents="none">
             {name}
           </text>
         ))}
