@@ -1,6 +1,6 @@
 export const TYPES = ["Water outage", "Water quality", "Low water pressure", "Infrastructure"];
 
-export const NEIGHBORHOODS = ["Ilidža", "Stup", "Hrasnica", "Butmir", "Vogošća","Novo Sarajevo","Stari Grad",];
+export const NEIGHBORHOODS = ["Novi Grad", "Centar", "Ilidža", "Stup", "Hrasnica", "Butmir", "Vogošća", "Novo Sarajevo", "Stari Grad",];
 
 export const STATUSES = ["open", "confirmed", "in progress", "resolved"];
 

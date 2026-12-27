@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { NEIGHBORHOOD_COORDS, AREA_LEVELS } from "../data/neighborhoodCoords";
+import officialBoundaries from "../data/boundaries.json";
 
 const W = 640;
 const H = 480;
@@ -41,7 +42,10 @@ const ZONES = centers.map((c, i) => {
 });
 // Corners as [latitude, longitude], in order around the edge.
 const BOUNDARIES = {
-  "Stup": [[43.8400, 18.3150], [43.8405, 18.3330], [43.8320, 18.3345], [43.8300, 18.3170]]
+  ...officialBoundaries,
+  "Stup": [[43.8400, 18.3150], [43.8405, 18.3330], [43.8320, 18.3345], [43.8300, 18.3170]],
+  "Butmir": [[43.8260, 18.3180], [43.8250, 18.3420], [43.8080, 18.3410], [43.8070, 18.3170]],
+  "Hrasnica": [[43.8065, 18.2980], [43.8065, 18.3300], [43.7900, 18.3320], [43.7880, 18.3000]]
 };
 const SHAPES = names.map((name, i) =>
   BOUNDARIES[name] ? BOUNDARIES[name].map(([lat, lng]) => project({ lat, lng })) : ZONES[i]
@@ -119,7 +123,7 @@ export default function AreaMap({ areas, onSelect, position }) {
           return (
             <polygon
               key={name}
-              points={ZONES[i].map((p) => `${screen(p).x},${screen(p).y}`).join(" ")}
+              points={SHAPES[i].map((p) => `${screen(p).x},${screen(p).y}`).join(" ")}
               fill={info ? color : "#1e3a8a"}
               fillOpacity="0.3"
               stroke={color}
