@@ -42,18 +42,19 @@ const [type, setType] = useState("");
   return (
     <form onSubmit={handleSubmit} className="card p-4">
       <label className="block mb-1">Type</label>
-      <Dropdown options={TYPES} value={type} onChange={setType} placeholder="Select type" />
+      <Dropdown options={TYPES} value={type} onChange={setType} placeholder="Select type" searchable />
       {errors.type && <p className="text-red-600 text-sm mb-2">{errors.type}</p>}
 
       <label className="block mb-1 mt-2">Neighborhood</label>
       <NeighborhoodSelect value={neighborhood} onChange={setNeighborhood} />
       {errors.neighborhood && <p className="text-red-600 text-sm mb-2">{errors.neighborhood}</p>}
 
-      <label className="block mb-1 mt-2">Description</label>
+            <label className="block mb-1 mt-2">{type === "Other" ? "Describe your problem" : "Description"}</label>
       <textarea
         value={description}
         onChange={(e) => setDescription(e.target.value)}
         rows="3"
+        placeholder={type === "Other" ? "Explain what is happening and where" : ""}
         className="p-2 w-full mb-1"
       />
       {errors.description && <p className="text-red-600 text-sm mb-2">{errors.description}</p>}

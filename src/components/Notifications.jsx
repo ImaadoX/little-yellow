@@ -50,7 +50,7 @@ export default function Notifications({ token }) {
           {n.message} <span className="text-gray-500">({new Date(n.createdAt).toLocaleString("en-GB")})</span>
         </p>
       ))}
-      {unread > 0 && <button onClick={() => change("/me/read")} className="underline text-sm">Mark all as read</button>}
+      {unread > 0 && <button onClick={() => change("/me/read")} className="btn px-3 py-1 text-sm">Mark all as read</button>}
     </details>
   );
 }
