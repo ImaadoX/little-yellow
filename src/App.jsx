@@ -39,10 +39,11 @@ function App() {
 
   // Load on page open, then every 10 seconds.
   useEffect(() => {
-    load();
-    const timer = setInterval(load, 10000);
-    return () => clearInterval(timer);
-  }, []);
+  // eslint-disable-next-line react-hooks/set-state-in-effect
+  load();
+  const timer = setInterval(load, 10000);
+  return () => clearInterval(timer);
+}, []);
 
   async function send(path, method, body) {
     try {

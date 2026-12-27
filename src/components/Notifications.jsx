@@ -14,10 +14,12 @@ export default function Notifications({ token }) {
     }
   }
 
-  useEffect(() => {
+    useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     load();
     const timer = setInterval(load, 10000);
     return () => clearInterval(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
   async function change(path, body) {

@@ -9,8 +9,8 @@ export default function AffectedAreaForm({ name, area, onSave, onRemove }) {
   const [level, setLevel] = useState(area?.level || "stoppage");
   const [note, setNote] = useState(area?.note || "");
   const day = (iso) => new Date(iso || Date.now()).toLocaleDateString("en-CA");
-  const [date, setDate] = useState(day(area?.startsAt));
-  const [endDate, setEndDate] = useState(day(area?.endsAt));
+  const [date, setDate] = useState(() => day(area?.startsAt));
+  const [endDate, setEndDate] = useState(() => day(area?.endsAt));
   const [from, setFrom] = useState(clock(area?.startsAt));
   const [to, setTo] = useState(clock(area?.endsAt));
   const [error, setError] = useState("");

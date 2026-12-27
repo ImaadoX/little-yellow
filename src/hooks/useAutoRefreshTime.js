@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 
 export default function useAutoRefreshTime(intervalMs = 60000) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), intervalMs);
