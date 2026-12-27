@@ -23,13 +23,13 @@ export default function ReportsListPage({ reports, currentUser, onNew, onMap, lo
   const card = (r) => <ReportCard key={r.id} report={r} currentUser={currentUser} onDelete={onDelete} onSave={onSave} />;
   return (
    <div className="p-4 sm:p-6 pb-24 max-w-3xl mx-auto">
-  <div className="flex justify-between items-center mb-4">
-    <h1 className="title">AquaAlert</h1>
-    <div className="text-sm text-right">
-      <p>{currentUser.name} ({currentUser.role})</p>
-      <button onClick={onLogout} className="underline">Log out</button>
-    </div>
+  <div className="flex flex-wrap justify-between items-center gap-2 mb-4">
+  <h1 className="title">AquaAlert</h1>
+  <div>
+    <span className="mr-3 text-sm">{currentUser.name} ({currentUser.role})</span>
+    <button onClick={onLogout} className="btn px-3 py-1">Log out</button>
   </div>
+</div>
 
   <LocationStatus location={location} affectedAreas={affectedAreas} />
 

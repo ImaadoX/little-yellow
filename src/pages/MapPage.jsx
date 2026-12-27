@@ -14,7 +14,7 @@ export default function MapPage({ reports, affectedAreas, currentUser, location,
 
   return (
     <div className="p-4 sm:p-6 max-w-3xl mx-auto">
-      <button onClick={onBack} className="mb-4 underline">← Back to reports</button>
+      <button onClick={onBack} className="btn px-3 py-1 mb-4">← Back to reports</button>
       <h1 className="title mb-4">Affected areas</h1>
       <LocationStatus location={location} affectedAreas={waterOnly(areas)} />
       <AreaMap areas={areas} onSelect={setSelected} position={location.position} />
