@@ -1,4 +1,5 @@
 import { useState } from "react";
+import useAutoRefreshTime from "../hooks/useAutoRefreshTime";
 import ReportCard from "../components/ReportCard";
 import ReportForm from "../components/NewReportForm";
 import AffectedAreaForm from "../components/AffectedAreaForm";
@@ -12,6 +13,7 @@ const EMPTY = { title: "", body: "" };
 
 export default function AdminDashboard({ data, user, send, onSave, onDelete, onSaveArea, onRemoveArea, onUserView, onLogout }) {
   const [tab, setTab] = useState(TABS[0]);
+  const now = useAutoRefreshTime();
   const [formKey, setFormKey] = useState(0);
   const [area, setArea] = useState("");
   const [draft, setDraft] = useState(EMPTY);
@@ -72,7 +74,7 @@ export default function AdminDashboard({ data, user, send, onSave, onDelete, onS
           <h2 className="text-xl font-bold my-3">Marked areas</h2>
           {Object.entries(data.areas).map(([name, a]) => (
             <button key={name} onClick={() => setArea(name)} className="btn block w-full text-left p-3 mb-2">
-              {name}: {AREA_LEVELS[a.level]} {timeLabel(a)} {a.note} {Date.parse(a.endsAt) <= Date.now() && "(ended)"} (edit)
+              {name}: {AREA_LEVELS[a.level]} {timeLabel(a)} {a.note} {Date.parse(a.endsAt) <= now && "(ended)"} (edit)
             </button>
           ))}
         </>
